@@ -72,7 +72,7 @@ def emotion_collate_fn(batch):
 
 
 ## DATA LOADING FUNCTIONS ##
-def load_toxicity_data(data_root="../data/processed/tokenized", batch_size=16):
+def load_toxicity_data(data_root="../data/processed", batch_size=16):
     """Load toxicity datasets and create dataloaders.
     
     Args:
@@ -115,7 +115,7 @@ def load_toxicity_data(data_root="../data/processed/tokenized", batch_size=16):
     return train_loader, val_loader
 
 
-def load_emotion_data(data_root="../data/processed/tokenized", batch_size=16):
+def load_emotion_data(data_root="../data/processed", batch_size=16):
     """Load emotion datasets and create dataloaders.
     
     Args:
@@ -158,7 +158,7 @@ def load_emotion_data(data_root="../data/processed/tokenized", batch_size=16):
     return train_loader, val_loader
 
 ## COMBINED DATA LOADING FUNCTION ##
-def load_both_datasets(data_root="../data/processed/tokenized", batch_size=16):
+def load_both_datasets(data_root="../data/processed", batch_size=16):
     """Load both toxicity and emotion datasets.
     
     Args:

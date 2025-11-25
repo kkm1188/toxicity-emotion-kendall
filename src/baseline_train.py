@@ -38,17 +38,18 @@ def main():
 
 
     ## CLASS WEIGHT LOGIC ##
-    if weighted_flag:
-        logger.info("Loading class weights for toxicity labels...")
+    # if weighted_flag:
+    #     logger.info("Loading class weights for toxicity labels...")
 
-        # baseline should always use the NON-SAMPLED weights
-        class_weights = load_class_weights(task="toxicity", sampled=False)
+    #     # baseline should always use the NON-SAMPLED weights
+    #     class_weights = load_class_weights(task="toxicity", sampled=False)
 
-        logger.info(f"Class weights: {class_weights}")
+    #     logger.info(f"Class weights: {class_weights}")
 
-    else:
-        class_weights = None
-        logger.info("Not using class-weighted loss.")
+    # else:
+    #     class_weights = None
+    #     logger.info("Not using class-weighted loss.")
+    class_weights = None
 
 
     ## TRAIN MODEL ##
@@ -63,13 +64,43 @@ def main():
     logger.info(f"Using device: {DEVICE}")
 
     try:
-        # Load toxicity data only
         logger.info("Loading toxicity data...")
         train_loader, val_loader = load_toxicity_data(batch_size=BATCH_SIZE)
-        
-        # Initialize baseline model
+
+        # -----------------------------
+        # Compute class weights if needed
+        # -----------------------------
+        if weighted_flag:
+            logger.info("Computing class weights from toxicity training data...")
+            num_labels = 6
+            label_sums = torch.zeros(num_labels)
+
+            total_examples = 0
+            for batch in train_loader:
+                labels = batch["labels"]        # shape [B, 6]
+                label_sums += labels.sum(dim=0) # count positives
+                total_examples += labels.size(0)
+
+            pos_counts = label_sums
+            neg_counts = total_examples - pos_counts
+
+            class_weights = neg_counts / (pos_counts + 1e-6)
+            class_weights = class_weights.to(torch.float32).to(DEVICE)
+
+            logger.info(f"Computed class weights: {class_weights}")
+        else:
+            class_weights = None
+            logger.info("Not using class-weighted loss.")
+
+        # -----------------------------
+        # Initialize model with correct output size
+        # -----------------------------
+
         logger.info("Initializing BaselineBERT model...")
-        model = BaselineBERT(class_weights=class_weights)
+        model = BaselineBERT(
+            num_toxicity_labels=6,
+            class_weights=class_weights
+        )
         
         # Train model
         logger.info("Starting baseline training...")

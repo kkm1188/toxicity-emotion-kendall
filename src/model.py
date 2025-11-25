@@ -14,7 +14,7 @@ class BaselineBERT(nn.Module):
         class_weights: torch.Tensor = None
     ):
         super().__init__()
-        
+
         self.shared_encoder = BertModel.from_pretrained(bert_model_name)
         self.dropout = nn.Dropout(self.shared_encoder.config.hidden_dropout_prob)
         
@@ -40,7 +40,7 @@ class BaselineBERT(nn.Module):
     
     def compute_loss(self, logits, labels):
         """Compute BCEWithLogitsLoss for multi-label toxicity."""
-        return self.criterion(logits, labels)
+        return self.criterion(logits, labels.float())
 
 
 class MultiTaskBERT(nn.Module):

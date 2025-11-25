@@ -77,6 +77,7 @@ def main():
         )
         
         # Train model
+        os.makedirs("models", exist_ok=True)
         logger.info("Starting multi-task training...")
         model = train_multitask(
             model,

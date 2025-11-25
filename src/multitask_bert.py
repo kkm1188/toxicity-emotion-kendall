@@ -23,7 +23,8 @@ class MultiTaskBERT(nn.Module):
         lambda_emo: float = 1.0
     ):
         super().__init__()
-
+        self.lambda_tox = lambda_tox
+        self.lambda_emo = lambda_emo
         # Shared encoder
         self.shared_encoder = BertModel.from_pretrained(bert_model_name)
 
